@@ -50,7 +50,7 @@ export const tsResolvePlugin: PluginImpl<TsResolveOptions> = ({
         return null
       }
 
-      if (resolveOnly) {
+      if (resolveOnly && source[0] !== '.') {
         const shouldResolve = resolveOnly.some((v) => {
           if (typeof v === 'string') return v === source
           return v.test(source)

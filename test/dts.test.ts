@@ -41,6 +41,46 @@ test('enable --dts-resolve for specific module', async () => {
   expect(content).toMatchSnapshot()
 })
 
+test('bundle relative declarations within selected dts.resolve packages', async () => {
+  const { outFiles, getFileContent } = await run(getTestName(), {
+    'package.json': `{ "type": "module" }`,
+    'input.ts': `
+      export type { Selected } from 'chosen'
+      export type { Unselected } from 'unselected'
+    `,
+    'tsup.config.ts': `
+      export default {
+        dts: {
+          resolve: ['chosen']
+        },
+      }
+    `,
+    'node_modules/chosen/package.json': `{ "name": "chosen", "version": "1.0.0", "types": "index.d.ts" }`,
+    'node_modules/chosen/index.d.ts': `
+      export type { Selected } from './internal'
+    `,
+    'node_modules/chosen/internal.d.ts': `
+      export interface Selected {
+        kind: 'selected'
+        value: number
+      }
+    `,
+    'node_modules/unselected/package.json': `{ "name": "unselected", "version": "1.0.0", "types": "index.d.ts" }`,
+    'node_modules/unselected/index.d.ts': `
+      export interface Unselected {
+        kind: 'unselected'
+        value: number
+      }
+    `,
+  })
+  const dtsFile = outFiles.find((file) => /\.d\.[mc]?ts$/.test(file))
+  expect(dtsFile).toBeDefined()
+  const content = await getFileContent(`dist/${dtsFile}`)
+  expect(content).toContain('interface Selected')
+  expect(content).not.toContain('./internal')
+  expect(content).toContain("from 'unselected'")
+})
+
 test(`custom tsconfig should pass to dts plugin`, async () => {
   const { outFiles } = await run(getTestName(), {
     'input.ts': `export const foo = { name: 'foo'}`,
