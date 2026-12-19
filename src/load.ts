@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import JoyCon from 'joycon'
+import resolveFrom from 'resolve-from'
 import { bundleRequire } from 'bundle-require'
 import { jsoncParse } from './utils'
 import type { defineConfig } from './'
@@ -94,16 +95,31 @@ export async function getProductionDeps(
   cwd: string,
   clearCache: boolean = false,
 ) {
-  const data = await loadPkg(cwd, clearCache)
+  const deps = new Set<string>()
+  const visited = new Set<string>()
 
-  const deps = Array.from(
-    new Set([
-      ...Object.keys(data.dependencies || {}),
-      ...Object.keys(data.peerDependencies || {}),
-    ]),
-  )
+  const collect = async (packageCwd: string) => {
+    const data = await loadPkg(packageCwd, clearCache)
+    const packageDeps = Array.from(
+      new Set([
+        ...Object.keys(data.dependencies || {}),
+        ...Object.keys(data.peerDependencies || {}),
+      ]),
+    )
 
-  return deps
+    for (const dep of packageDeps) {
+      deps.add(dep)
+      if (visited.has(`${packageCwd}:${dep}`)) continue
+      visited.add(`${packageCwd}:${dep}`)
+
+      const packageJson = resolveFrom.silent(packageCwd, `${dep}/package.json`)
+      if (!packageJson) continue
+      await collect(path.dirname(packageJson))
+    }
+  }
+
+  await collect(cwd)
+  return [...deps]
 }
 
 /**

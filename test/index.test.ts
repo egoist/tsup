@@ -154,6 +154,20 @@ test('external', async () => {
   expect(output).toMatchSnapshot()
 })
 
+test('externalizes transitive production dependencies', async () => {
+  const { output } = await run(getTestName(), {
+    'input.ts': `export {foo} from 'foo'`,
+    'node_modules/foo/index.ts': `export {bar} from 'bar'`,
+    'node_modules/foo/package.json': `{"name":"foo","version":"0.0.0","dependencies":{"bar":"0.0.0"}}`,
+    'node_modules/bar/index.ts': `export const bar = 'transitive dependency'`,
+    'node_modules/bar/package.json': `{"name":"bar","version":"0.0.0"}`,
+    'package.json': `{"dependencies":{"foo":"0.0.0"}}`,
+  })
+
+  expect(output).toContain('require("foo")')
+  expect(output).not.toContain('transitive dependency')
+})
+
 test('noExternal are respected when skipNodeModulesBundle is true', async () => {
   const { output } = await run(getTestName(), {
     'input.ts': `export {foo} from 'foo'
