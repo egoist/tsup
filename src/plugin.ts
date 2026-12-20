@@ -173,6 +173,19 @@ export class PluginContainer {
           }
         }
 
+        // Normalize after renderChunk so applySourceMap still matches info.path.
+        if (info.type === 'chunk' && info.map) {
+          const map: ExistingRawSourceMap = parseSourceMap(info.map)
+          const dir = path.dirname(info.path)
+          const toRelative = (file: string) =>
+            path.isAbsolute(file) ? slash(path.relative(dir, file)) : file
+          if (map.file) {
+            map.file = toRelative(map.file)
+          }
+          map.sources = map.sources.map(toRelative)
+          info.map = map
+        }
+
         const inlineSourceMap = this.context!.options.sourcemap === 'inline'
         const contents =
           info.type === 'chunk'
@@ -196,10 +209,8 @@ export class PluginContainer {
           },
         })
         if (info.type === 'chunk' && info.map && !inlineSourceMap) {
-          const map =
-            typeof info.map === 'string' ? JSON.parse(info.map) : info.map
           const outPath = `${info.path}.map`
-          const contents = JSON.stringify(map)
+          const contents = JSON.stringify(info.map)
           await outputFile(outPath, contents)
           writtenFiles.push({
             get name() {
