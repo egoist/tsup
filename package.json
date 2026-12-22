@@ -89,7 +89,7 @@
     "prettier": "^3.9.10",
     "resolve": "^1.22.10",
     "rollup-plugin-dts": "^6.5.1",
-    "sass": "^1.105.1",
+    "sass": "^2.3.0",
     "strip-json-comments": "^5.0.3",
     "svelte": "^5.57.2",
     "svelte-preprocess": "^6.0.5",
