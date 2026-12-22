@@ -920,3 +920,30 @@ test('generate sourcemap with --treeshake', async () => {
       }),
   )
 })
+
+test('keep sourcemap paths relative after renderChunk', async () => {
+  const { outFiles, getFileContent } = await run(
+    getTestName(),
+    {
+      'src/index.ts': `export const greet = (name: string) => \`hi \${name}\`; export default greet`,
+      'src/sub/cli.ts': `import { greet } from '../index'; console.log(greet('world'))`,
+    },
+    {
+      entry: ['src/index.ts', 'src/sub/cli.ts'],
+      flags: ['--format=cjs', '--splitting', '--sourcemap'],
+    },
+  )
+
+  const maps = outFiles.filter((fileName) => fileName.endsWith('.map'))
+  expect(maps).toContain('sub/cli.js.map')
+  for (const mapFile of maps) {
+    const sourceMap = JSON.parse(await getFileContent(`dist/${mapFile}`))
+    expect(sourceMap.file).toBe(path.basename(mapFile, '.map'))
+    expect(sourceMap.sources.every((s: string) => !path.isAbsolute(s))).toBe(
+      true,
+    )
+  }
+
+  const cliMap = JSON.parse(await getFileContent('dist/sub/cli.js.map'))
+  expect(cliMap.sources).toEqual(['cli.js', '../../src/sub/cli.ts'])
+})
