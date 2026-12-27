@@ -69,12 +69,36 @@ export function pathExists(p: string) {
   })
 }
 
-export async function removeFiles(patterns: string[], dir: string) {
+type RemoveFilesOptions = {
+  removeSymlinks?: boolean
+}
+
+const getSymlinkPaths = (dir: string): string[] => {
+  if (!fs.existsSync(dir)) return []
+
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(dir, entry.name)
+    if (entry.isSymbolicLink()) return [file]
+    if (entry.isDirectory()) return getSymlinkPaths(file)
+    return []
+  })
+}
+
+export async function removeFiles(
+  patterns: string[],
+  dir: string,
+  { removeSymlinks = false }: RemoveFilesOptions = {},
+) {
   const files = await glob(patterns, {
     cwd: dir,
     absolute: true,
+    followSymbolicLinks: false,
   })
   files.forEach((file) => fs.existsSync(file) && fs.unlinkSync(file))
+
+  if (removeSymlinks) {
+    getSymlinkPaths(dir).forEach((file) => fs.unlinkSync(file))
+  }
 }
 
 export function debouncePromise<T extends unknown[]>(

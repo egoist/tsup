@@ -309,7 +309,9 @@ export async function build(_options: Options) {
                 if (options.dts || options.experimentalDts) {
                   extraPatterns.unshift('!**/*.d.{ts,cts,mts}')
                 }
-                await removeFiles(['**/*', ...extraPatterns], options.outDir)
+                await removeFiles(['**/*', ...extraPatterns], options.outDir, {
+                  removeSymlinks: true,
+                })
                 logger.info('CLI', 'Cleaning output folder')
               }
 
