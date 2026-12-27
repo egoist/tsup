@@ -13,6 +13,34 @@ test('simple', async () => {
   expect(outFiles).toEqual(['input.js'])
 })
 
+test('clean removes symlinks without following them', async () => {
+  const firstBuild = await run(getTestName(), {
+    'input.ts': `export default 'input'`,
+  })
+  const targetDir = path.join(firstBuild.outDir, '..', 'outside')
+  const targetFile = path.join(targetDir, 'keep.txt')
+  const symlink = path.join(firstBuild.outDir, 'link')
+
+  await fs.promises.mkdir(targetDir, { recursive: true })
+  await fs.promises.writeFile(targetFile, 'keep')
+  await fs.promises.symlink(
+    targetDir,
+    symlink,
+    process.platform === 'win32' ? 'junction' : 'dir',
+  )
+
+  await run(
+    getTestName(),
+    {
+      'input.ts': `export default 'input'`,
+    },
+    { flags: ['--clean'] },
+  )
+
+  expect(fs.existsSync(symlink)).toBe(false)
+  expect(fs.readFileSync(targetFile, 'utf8')).toBe('keep')
+})
+
 test('should not filter unknown directives during bundle', async () => {
   const { output, outFiles } = await run(getTestName(), {
     'input.ts': `'use client'\nexport default 'foo'`,
