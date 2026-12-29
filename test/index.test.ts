@@ -3,7 +3,6 @@ import fs from 'node:fs'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { expect, test, vi } from 'vitest'
-import waitForExpect from 'wait-for-expect'
 import { debouncePromise } from '../src/utils'
 import { getTestName, run } from './utils'
 
@@ -969,22 +968,31 @@ export default {
   })
 
   try {
-    await waitForExpect(() => {
-      expect(logs).toContain('Build success')
-    }, 25000)
+    await vi.waitFor(
+      () => {
+        expect(logs).toContain('Build success')
+      },
+      { timeout: 25000, interval: 100 },
+    )
 
     // Wait until the watcher is up and its initial scan settled,
     // otherwise the change below can be missed
-    await waitForExpect(() => {
-      expect(logs).toContain('Watching for changes')
-    }, 25000)
+    await vi.waitFor(
+      () => {
+        expect(logs).toContain('Watching for changes')
+      },
+      { timeout: 25000, interval: 100 },
+    )
     await new Promise((resolve) => setTimeout(resolve, 2000))
 
     await fs.promises.writeFile(depFile, 'token=2\n')
 
-    await waitForExpect(() => {
-      expect(logs).toMatch(/Change detected.*dep\.txt/)
-    }, 25000)
+    await vi.waitFor(
+      () => {
+        expect(logs).toMatch(/Change detected.*dep\.txt/)
+      },
+      { timeout: 25000, interval: 100 },
+    )
   } finally {
     child.kill('SIGKILL')
     await new Promise((resolve) => child.on('close', resolve))
