@@ -757,7 +757,7 @@ export const getData = () => data`,
     {},
   )
   const content = await getFileContent('dist/input.mjs')
-  expect(content).toContain(`with { type: 'json' }`)
+  expect(content).toMatch(/with \{ type: ['"]json['"] \}/)
   expect(content).not.toContain('assert')
 })
 
