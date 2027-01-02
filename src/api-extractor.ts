@@ -11,10 +11,10 @@ import {
   defaultOutExtension,
   ensureTempDeclarationDir,
   getApiExtractor,
-  removeFiles,
   toAbsolutePath,
   writeFileSync,
 } from './utils'
+import { removeDtsFiles } from './lib/public-dir'
 import type { Format, NormalizedOptions } from './options'
 import type {
   ExtractorResult,
@@ -169,12 +169,6 @@ async function rollupDtsFiles(
   }
 }
 
-async function cleanDtsFiles(options: NormalizedOptions) {
-  if (options.clean) {
-    await removeFiles(['**/*.d.{ts,mts,cts}'], options.outDir)
-  }
-}
-
 export async function runDtsRollup(
   options: NormalizedOptions,
   exports?: ExportDeclaration[],
@@ -189,7 +183,7 @@ export async function runDtsRollup(
     if (!exports) {
       throw new Error('Unexpected internal error: dts exports is not define')
     }
-    await cleanDtsFiles(options)
+    await removeDtsFiles(options)
     for (const format of options.format) {
       await rollupDtsFiles(options, exports, format)
     }

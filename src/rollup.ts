@@ -4,7 +4,8 @@ import ts from 'typescript'
 import jsonPlugin from '@rollup/plugin-json'
 import resolveFrom from 'resolve-from'
 import { handleError } from './errors'
-import { defaultOutExtension, removeFiles, toObjectEntry } from './utils'
+import { defaultOutExtension, toObjectEntry } from './utils'
+import { removeDtsFiles } from './lib/public-dir'
 import { type TsResolveOptions, tsResolvePlugin } from './rollup/ts-resolve'
 import { createLogger, setSilent } from './log'
 import { getProductionDeps, loadPkg } from './load'
@@ -75,9 +76,7 @@ const getRollupConfig = async (
   const tsupCleanPlugin: Plugin = {
     name: 'tsup:clean',
     async buildStart() {
-      if (options.clean) {
-        await removeFiles(['**/*.d.{ts,mts,cts}'], options.outDir)
-      }
+      await removeDtsFiles(options)
     },
   }
 

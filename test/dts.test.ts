@@ -478,3 +478,51 @@ test('declaration files with multiple entrypoints #316', async () => {
     'dist/bar/index.d.ts',
   ).toMatchSnapshot()
 })
+
+test('d.ts files copied from publicDir are preserved with --dts and --clean', async () => {
+  const { outFiles, getFileContent } = await run(
+    getTestName(),
+    {
+      'package.json': `{ "name": "tsup-playground", "private": true }`,
+      'input.ts': `export const foo = 1`,
+      'tsconfig.json': `{ "compilerOptions": { "skipLibCheck": true }, "files": ["input.ts"] }`,
+      'public/legacy.d.ts': `export declare const legacy: string`,
+      'public/types/nested.d.ts': `export declare const nested: number`,
+      'tsup.config.ts': `export default { publicDir: 'public' }`,
+    },
+    {
+      flags: ['--dts', '--clean'],
+    },
+  )
+
+  expect(outFiles).toContain('input.d.ts')
+  expect(outFiles).toContain('legacy.d.ts')
+  expect(outFiles).toContain('types/nested.d.ts')
+  expect(await getFileContent('dist/legacy.d.ts')).toBe(
+    `export declare const legacy: string`,
+  )
+})
+
+test('d.ts files copied from publicDir are preserved with --experimental-dts and --clean', async () => {
+  const { outFiles, getFileContent } = await run(
+    getTestName(),
+    {
+      'package.json': `{ "name": "tsup-playground", "private": true }`,
+      'input.ts': `export const foo = 1`,
+      'tsconfig.json': `{ "compilerOptions": { "skipLibCheck": true }, "files": ["input.ts"] }`,
+      'public/legacy.d.ts': `export declare const legacy: string`,
+      'public/types/nested.d.ts': `export declare const nested: number`,
+      'tsup.config.ts': `export default { publicDir: 'public' }`,
+    },
+    {
+      flags: ['--experimental-dts', '--clean'],
+    },
+  )
+
+  expect(outFiles).toContain('input.d.ts')
+  expect(outFiles).toContain('legacy.d.ts')
+  expect(outFiles).toContain('types/nested.d.ts')
+  expect(await getFileContent('dist/legacy.d.ts')).toBe(
+    `export declare const legacy: string`,
+  )
+})
