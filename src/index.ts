@@ -162,6 +162,18 @@ const normalizeOptions = async (
     options.target = 'node16'
   }
 
+  if (
+    options.cjsInterop &&
+    options.format?.includes('cjs') &&
+    !options.splitting &&
+    !options.dts?.only
+  ) {
+    logger.warn(
+      'CLI',
+      'Warning: option `cjsInterop` requires `splitting` to work for CommonJS output (without it interop has no effect or leaves broken `module.exports`). Enable `splitting` (with `--splitting` or `splitting: true` in config) or disable `cjsInterop`.',
+    )
+  }
+
   return options as NormalizedOptions
 }
 
