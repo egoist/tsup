@@ -368,7 +368,7 @@ By default, esbuild will transform `export default x` to `module.exports.default
 tsup src/index.ts --cjsInterop
 ```
 
-Note that for CommonJS output, `cjsInterop` requires `splitting` enabled to take effect. Use `--splitting` alongside `--cjsInterop` (or set `splitting: true` in config); otherwise tsup prints a warning and leaves CommonJS output unchanged.
+Note that for CommonJS output, `cjsInterop` only takes effect when `splitting` is enabled and `treeshake` is disabled. Use `--splitting` without `--treeshake` alongside `--cjsInterop` (or set `splitting: true` in config); otherwise tsup prints a warning, and CommonJS output may be unchanged or lose its `module.exports`.
 
 When `dts.only` (`--dts-only`) is enabled, only declaration files are emitted and `cjsInterop` still works on the `.d.ts` output through declaration post-processing without needing `splitting`, so this warning is not emitted.
 

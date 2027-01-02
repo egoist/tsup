@@ -165,12 +165,12 @@ const normalizeOptions = async (
   if (
     options.cjsInterop &&
     options.format?.includes('cjs') &&
-    !options.splitting &&
+    (!options.splitting || options.treeshake) &&
     !options.dts?.only
   ) {
     logger.warn(
       'CLI',
-      'Warning: option `cjsInterop` requires `splitting` to work for CommonJS output (without it interop has no effect or leaves broken `module.exports`). Enable `splitting` (with `--splitting` or `splitting: true` in config) or disable `cjsInterop`.',
+      'Warning: option `cjsInterop` only takes effect for CommonJS output when `splitting` is enabled and `treeshake` is disabled; otherwise interop has no effect or leaves broken `module.exports`. Enable `splitting` without `treeshake` (with `--splitting` or `splitting: true` in config), or disable `cjsInterop`.',
     )
   }
 

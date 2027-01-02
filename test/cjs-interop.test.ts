@@ -2,7 +2,8 @@ import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import { getTestName, run } from './utils'
 
-const WARN_FRAGMENT = 'requires `splitting` to work for CommonJS output'
+const WARN_FRAGMENT =
+  'only takes effect for CommonJS output when `splitting` is enabled and `treeshake` is disabled'
 const SOURCE = { 'input.ts': 'export default { hello: "world" };\n' }
 const NO_COLOR_ENV = { NO_COLOR: '1' }
 
@@ -87,6 +88,16 @@ describe('cjsInterop without splitting warning', () => {
   it('also warns on the treeshake path without splitting where exports break', async () => {
     const result = await run(`${getTestName()}-treeshake`, SOURCE, {
       flags: ['--format', 'cjs', '--cjsInterop', '--treeshake'],
+      env: NO_COLOR_ENV,
+    })
+
+    expect(result.logs).toContain(WARN_FRAGMENT)
+    expect(result.logs.split(WARN_FRAGMENT).length - 1).toBe(1)
+  })
+
+  it('warns when splitting and treeshake are both enabled', async () => {
+    const result = await run(`${getTestName()}-treeshake-splitting`, SOURCE, {
+      flags: ['--format', 'cjs', '--cjsInterop', '--splitting', '--treeshake'],
       env: NO_COLOR_ENV,
     })
 
