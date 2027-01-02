@@ -69,12 +69,18 @@ export function pathExists(p: string) {
   })
 }
 
-export async function removeFiles(patterns: string[], dir: string) {
+export async function removeFiles(
+  patterns: string[],
+  dir: string,
+  shouldRemove: (file: string) => boolean = () => true,
+) {
   const files = await glob(patterns, {
     cwd: dir,
     absolute: true,
   })
-  files.forEach((file) => fs.existsSync(file) && fs.unlinkSync(file))
+  files.forEach(
+    (file) => shouldRemove(file) && fs.existsSync(file) && fs.unlinkSync(file),
+  )
 }
 
 export function debouncePromise<T extends unknown[]>(
